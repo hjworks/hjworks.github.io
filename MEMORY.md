@@ -4,21 +4,61 @@
 
 - GitHub Pages 주소: https://hjworks.github.io
 - GitHub 저장소: https://github.com/hjworks/hjworks.github.io.git
-- GitHub 토큰 파일명: `github_token.txt` (토큰 값은 기록하지 않음)
-- 프로필 기본 정보: repo owner `hjworks`, 공개 연락처 `hjworks20@gmail.com`
-- 사이트 표기명: HJ Works
-- 직함: 사용하지 않음
-- 한 줄 소개: HJ Works and more.
-- 프로필 콘텐츠: 자기소개와 뱀게임
-- 기술 스택 표기: Node.js, React, Tailwind CSS, Phaser 3
-- 웹사이트 디자인 방향: medium.com 느낌, 흑백 색상, 단일 센터 레이아웃, 심플한 구성; 게임은 픽셀아트
-- 게임 추가 기능: 시작 시 1~5 레벨 지정; 레벨별 속도 1.0~2.0 대응
-- 게임 규칙: 600px×600px, 랜덤 시작 위치, 표준 뱀 게임 규칙, 게임 오버 후 스코어 기록, 스코어는 먹이 번호×log(1+플레이시간 초), 브라우저 캐시 저장
-- 레벨 속도 매핑: 기존 제안 유지(1→1.0, 2→1.25, 3→1.5, 4→1.75, 5→2.0)
-- 레벨별 난이도: 1 very easy, 2 easy, 3 normal, 4 hard, 5 very hard
-- 스코어 기록: 최대 10개; 표시 범위 0~999,999
-- 모바일 조작: 터치와 스와이프 모두 지원, 터치 우선
-- 공개 연락처: 이메일만 공개
-- 최종 프로필 문구 및 배포 승인: 에이전트가 확정·처리
-- Verifier 상태: `claude` 명령 사용 불가 확인; Claude 로그인·Sonnet 모델 조회 불가
-- 실제 사용 모델: `CODEX_FALLBACK` — Codex GPT-5
+- GitHub 토큰 파일명: `github_token.txt` (값은 읽거나 저장하지 않음)
+- 프로필 참고 자료: `HJ Works`, 직함 없음, `HJ Works and more.`, repo owner `hjworks`, 이메일 `hjworks20@gmail.com`, 자기소개와 뱀게임, 기술 스택 Node.js·React·Tailwind CSS·Phaser 3
+- 웹사이트 디자인 참고: `medium.com` 느낌, 흑백, 단일 센터, 심플한 레이아웃, 게임은 픽셀아트
+- 게임 추가 기능: 600px×600px, 랜덤 시작, 표준 뱀 게임, 레벨 1~5 지정, 속도 1.0/1.25/1.5/1.75/2.0, 난이도 very easy/easy/normal/hard/very hard, 먹이 번호×log(1+플레이시간 초), 최대 10개 캐시 기록, 0~999,999 표시, 터치 우선·스와이프 지원
+
+## Goal
+
+- 정적 프로페셔널 웹사이트와 반응형 키보드·터치 지렁이 게임을 구현해 GitHub Pages에 배포
+
+## Scope / Out of Scope
+
+- Scope: 정적 HTML·CSS·JavaScript, 프로필, Games 메뉴, 반응형 UI, 게임, 브라우저 캐시, GitHub Pages
+- Out of Scope: 백엔드, 외부 서비스, 인증 시스템, 임의 프레임워크·의존성 추가, 요구되지 않은 기능
+
+## Execution
+
+- Mode: `CODEX_WORKER + CLAUDE_VERIFIER` 사용 가능; Claude CLI 불가 시에만 `CODEX_FALLBACK`
+- Claude model: Claude Code v2.1.220 실행·로그인 성공, `Sonnet 5` 사용 가능
+- Last test: `NOT RUN` (Step 4 제한; PASS/FAIL 미확정)
+- 상세 실행 기록: `AORR_LOG.md`
+
+## Current State
+
+- 상태: `READY`
+- 완료 루프: Step 1 분석, Step 2 AORR 설계, Step 3 Self-Correcting TDD 설계
+- 다음 루프: 정적 구조·프로필 구현
+- Retry: 0회
+- fingerprint: 없음
+- blocker: 없음; Claude Verifier 활성
+- 마지막 정상 commit·URL: 없음 / GitHub Pages 미배포
+
+## Acceptance
+
+- Claude 전체 검증 또는 명시된 Fallback 전체 검증 통과, 반응형 375px·768px·1440px, HTML·CSS·JavaScript·게임·입력·HTTP·GitHub Pages 호환성 충족, 배포 전 HITL 승인
+
+## Guardrails
+
+- 확인되지 않은 개인 정보를 생성하지 않음
+- 기존 콘텐츠를 임의 삭제하지 않음
+- 테스트를 삭제하거나 완화하지 않음
+- 대규모 재작성을 하지 않음
+- 백엔드·외부 서비스·프레임워크를 임의 추가하지 않음
+- 토큰을 출력·로그·코드·문서·Git에 저장하지 않음
+- 인증이 필요할 때만 `github_token.txt`를 사용하고 파일 내용은 노출하지 않음
+
+## Retry / HITL
+
+- 오류당 최대 6회 Retry, 한 Retry에 원인 하나와 최소 파일만 수정, 동일 fingerprint 6회면 중지
+- Claude 테스트를 Codex가 중복 실행하지 않으며 Claude 불가 시에만 `CODEX_FALLBACK`으로 동일 테스트 수행
+- 테스트 삭제·완화 금지, 불명확한 원인·권한·공개·배포 승인은 `HITL_REQUIRED`
+
+## Recent Loops
+
+| Loop | 상태 | 실행 모드·모델 | 변경 파일 | 테스트 결과 | Retry | 다음 작업 |
+|---|---|---|---|---|---|---|
+| Step 1 | 완료 | Codex GPT-5 | `MEMORY.md`, `STEP1_ANALYSIS.md` | 문서 검토만, 테스트 미실행 | 0 | AORR 상태 머신 설계 |
+| Step 2 | 완료 | Codex GPT-5 | `AORR.md`, `MEMORY.md` | Claude CLI 확인만, 테스트 미실행 | 0 | Self-Correcting TDD 설계 |
+| Step 3 | 완료 | `CODEX_FALLBACK` · Codex GPT-5 | `AORR.md`, `MEMORY.md` | `claude` 불가 확인, 테스트 미실행 | 0 | 정적 구조·프로필 구현 |

@@ -150,13 +150,12 @@ RETRYING → ACTING → VERIFYING
 ### Verifier 선택과 현재 상태
 
 - 기본 역할: Codex = Worker, Claude Code CLI Sonnet = Verifier
-- `claude` 명령 확인 결과: 사용 불가
-- 로그인 상태 및 사용 가능한 Sonnet 모델: 조회 불가
-- Sonnet 5 사용 여부: 확인 불가
-- 현재 Verifier: `CODEX_FALLBACK`
-- 실제 대체 모델명: `Codex GPT-5`
-- Fallback 이유: `claude` 실행 파일이 PATH에 없음
-- Claude가 복구되면 다음 루프부터 Claude를 우선 사용하며, 모델명을 실제 확인값으로 AORR.md와 MEMORY.md에 갱신한다.
+- `claude` 명령 확인 결과: 사용 가능, Claude Code v2.1.220 실행 중
+- 로그인 상태: 로그인 성공
+- 사용 가능한 Sonnet 모델: `Sonnet 5`
+- 현재 Verifier: `CLAUDE_VERIFY`
+- 실제 Claude 모델명: `Sonnet 5`
+- Fallback 상태: 비활성; Claude CLI 사용 불가 시에만 `CODEX_FALLBACK`으로 전환
 
 ### 실행 순서
 
