@@ -245,6 +245,7 @@
     if (event.target.matches('input, textarea, select, [contenteditable="true"]')) return;
     const key = event.key.toLowerCase();
     const keyDirections = { arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right' };
+    if (event.code === 'Space') { event.preventDefault(); pauseGame(); return; }
     if (key === 'p') { event.preventDefault(); paused ? startGame() : pauseGame(); return; }
     if (keyDirections[key]) { event.preventDefault(); queueDirection(keyDirections[key]); }
   });
