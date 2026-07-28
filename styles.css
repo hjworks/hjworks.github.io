@@ -95,19 +95,32 @@ h2 { font-size: clamp(2rem, 5vw, 3.25rem); }
 
 .stack-list li { padding: 0.35rem 0.7rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.85rem; }
 
-.game-card {
-  display: grid;
-  place-items: center;
-  gap: 0.75rem;
-  min-height: 12rem;
-  margin-top: 2rem;
-  border: 1px solid var(--ink);
-  background: var(--soft);
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.pixel-mark { color: var(--ink); font-family: monospace; font-size: 3rem; line-height: 1; }
+.game-shell { margin-top: 2rem; }
+.game-toolbar, .game-scoreboard, .game-actions { display: flex; align-items: center; gap: 0.75rem; }
+.game-toolbar { justify-content: space-between; }
+.game-toolbar label, .game-help, .game-status { color: var(--muted); font-size: 0.8rem; }
+.game-toolbar select, .game-actions button, .touch-controls button { border: 1px solid var(--ink); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+.game-toolbar select { padding: 0.4rem 0.6rem; }
+.game-status { margin-left: auto; }
+.game-scoreboard { justify-content: space-between; padding: 1rem 0; color: var(--muted); font-size: 0.8rem; }
+.game-scoreboard strong { color: var(--ink); font-size: 1rem; }
+.game-board-wrap { width: min(100%, 600px); margin-inline: auto; border: 1px solid var(--ink); background: var(--soft); }
+#snake-canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; touch-action: none; }
+.game-actions { justify-content: center; padding: 1rem 0; }
+.game-actions button { padding: 0.5rem 0.9rem; }
+.game-actions button:hover:not(:disabled), .touch-controls button:hover { background: var(--ink); color: var(--paper); }
+.game-actions button:disabled { cursor: not-allowed; opacity: 0.4; }
+.score-entry { max-width: 26rem; margin: 0 auto 1rem; padding: 0.85rem; border: 1px solid var(--line); background: var(--soft); }
+.score-entry label { display: block; margin-bottom: 0.45rem; color: var(--muted); font-size: 0.8rem; }
+.score-entry-row { display: flex; gap: 0.5rem; }
+.score-entry input { min-width: 0; flex: 1; border: 1px solid var(--line); padding: 0.5rem; font: inherit; }
+.score-entry button { border: 1px solid var(--ink); background: var(--ink); color: var(--paper); padding: 0.5rem 0.75rem; font: inherit; cursor: pointer; }
+.touch-controls { display: grid; grid-template-columns: repeat(3, 3rem); justify-content: center; gap: 0.4rem; }
+.touch-controls button { width: 3rem; height: 2.5rem; font-size: 1.1rem; }
+.game-help { margin: 1rem 0 0; text-align: center; }
+.high-scores { max-width: 20rem; margin: 2rem auto 0; border-top: 1px solid var(--line); }
+.high-scores h3 { margin: 1rem 0 0.5rem; font-size: 1rem; }
+.high-scores ol { display: grid; grid-template-columns: 1fr; gap: 0.25rem; margin: 0; padding-left: 1.25rem; color: var(--muted); font-size: 0.85rem; }
 
 .site-footer {
   display: flex;
