@@ -145,4 +145,75 @@ RETRYING → ACTING → VERIFYING
 | 6. 통합·보안 | 전체 정적 산출물, `github_token.txt`, GitHub Pages 경로 | 링크·자산·보안 제외 설정만 필요한 범위에서 수정 | 전체 테스트, `git diff --check`, 토큰 비노출, 정적 경로 확인 | Claude 전체 검증 통과, 보안 위반 없음 | PASSED 또는 RETRYING/HITL_REQUIRED |
 | 7. 배포 승인·공개 | `PASSED`, GitHub 저장소·Pages 설정, 사람 승인 | 승인 후에만 인증·push·Pages 배포 수행 | 공개 URL, 메뉴·게임·자산·HTTPS 상태 확인 | 공개 URL에서 최종 기능이 동작함 | DEPLOY_APPROVAL_REQUIRED → DEPLOYED 또는 BLOCKED |
 
-현재 Step 2에서는 위 상태 머신 문서만 작성하며 코드 수정, 테스트 실행, push, 배포를 수행하지 않는다.
+## Self-Correcting TDD Loop
+
+### Verifier 선택과 현재 상태
+
+- 기본 역할: Codex = Worker, Claude Code CLI Sonnet = Verifier
+- `claude` 명령 확인 결과: 사용 불가
+- 로그인 상태 및 사용 가능한 Sonnet 모델: 조회 불가
+- Sonnet 5 사용 여부: 확인 불가
+- 현재 Verifier: `CODEX_FALLBACK`
+- 실제 대체 모델명: `Codex GPT-5`
+- Fallback 이유: `claude` 실행 파일이 PATH에 없음
+- Claude가 복구되면 다음 루프부터 Claude를 우선 사용하며, 모델명을 실제 확인값으로 AORR.md와 MEMORY.md에 갱신한다.
+
+### 실행 순서
+
+1. Verifier가 변경 전 기준 작업 트리에서 전체 테스트를 실행한다. Claude 사용 가능 시 `CLAUDE_VERIFY`; 현재는 `CODEX_FALLBACK`으로 기록한다.
+2. Verifier가 실패 항목, 핵심 오류, 관련 파일·라인, 실행 명령, exit code, fingerprint를 보고한다.
+3. Codex가 fingerprint에 해당하는 원인 하나와 관련된 최소 코드만 수정한다.
+4. Verifier가 변경 전과 동일한 테스트 명령·환경·기대값으로 재실행한다. Codex는 Claude가 실행한 테스트를 중복 실행하지 않는다.
+5. 실패하면 Verifier가 새 결과와 fingerprint를 보고한다.
+6. Codex가 새 실패 원인 하나에 대해서만 최소 수정하고 Verifier에 동일 검증을 요청한다.
+7. 전체 테스트가 통과한 경우에만 `PASSED`로 전환한다.
+
+### Verifier 테스트 범위
+
+변경 전과 변경 후에 다음 전체 범위를 동일하게 실행한다.
+
+- 파일 존재와 상대 경로, 정적 진입점과 자산 링크
+- HTML 구조, 필수 메타 태그, 내부 링크, `Games` 메뉴
+- CSS 반응형 동작 및 overflow: 375px, 768px, 1440px
+- JavaScript 문법·런타임 오류, 브라우저 콘솔 오류
+- 지렁이 게임: 레벨 1~5, 속도·난이도, 랜덤 시작, 충돌, 먹이, 점수, 게임 오버, 재시작, 최대 10개 캐시 기록
+- 키보드, 터치 우선, 스와이프 입력
+- 로컬 HTTP 서버 응답, 새로고침, 직접 경로 접근
+- GitHub Pages 호환 상대 경로와 정적 자산 경로
+- `github_token.txt` 내용은 어떤 테스트에서도 읽지 않으며, 토큰 값은 출력·로그·코드·문서·Git에 남지 않음
+
+검증 도구는 저장소에 이미 있는 도구를 우선 사용한다. 별도 도구가 없으면 Claude가 사용 가능한 로컬 HTML 검사·Node 문법 검사·브라우저 자동화·HTTP 서버를 선택하고 명령을 결과에 기록한다. 도구 부족은 `TEST` 또는 `ENVIRONMENT`로 분류하며 테스트를 삭제하거나 완화하지 않는다.
+
+### 실패 기록 형식
+
+각 실행 결과에 다음 필드를 남긴다.
+
+```text
+verifier: CLAUDE_VERIFY | CODEX_FALLBACK
+model: 실제 모델명
+command: 실행한 명령
+exit_code: 정수 또는 미실행 사유
+error: 핵심 오류 한 줄
+files: 관련 파일과 1-based 라인
+fingerprint: 분류 + 파일 + 라인 + 정규화 오류의 SHA-256 식별자
+attempt: 0(변경 전) 또는 1..6(Retry)
+final_state: PASSED | RETRYING | HITL_REQUIRED | BLOCKED
+```
+
+### Retry 규칙
+
+- 오류별 최대 Retry 횟수는 6회다.
+- 동일 fingerprint가 6회 연속이면 즉시 중지하고 `HITL_REQUIRED`로 전환한다.
+- 한 Retry에서는 원인 분류 하나와 직접 관련된 최소 파일만 수정한다.
+- 테스트 삭제, assertion 완화, 기대값 변경, 오류 숨기기는 금지한다.
+- 오류 원인이 바뀌면 새 fingerprint와 새 Retry 기록을 만들며, 동시에 여러 원인을 수정하지 않는다.
+- 전체 테스트 통과 전에는 `PASSED`, `DEPLOY_APPROVAL_REQUIRED`, `DEPLOYED`로 전환하지 않는다.
+
+### Fallback 규칙
+
+- Claude CLI 사용 불가일 때만 Codex가 수정과 테스트를 모두 수행한다.
+- Fallback 이유, 확인 시각, 사용 여부, 실제 모델명 `Codex GPT-5`를 매 실행 기록에 남긴다.
+- Claude 사용 가능 상태에서는 Codex가 Claude의 테스트를 중복 실행하지 않고 결과를 기다린다.
+- Fallback에서도 동일한 테스트 범위·실패 분류·fingerprint·6회 제한을 적용한다.
+
+현재 Step 3에서는 위 Self-Correcting TDD 설계만 작성하며 코드 수정, 테스트 실행, push, 배포를 수행하지 않는다.
