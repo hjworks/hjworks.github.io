@@ -22,17 +22,17 @@
 
 - Mode: `CODEX_WORKER + CLAUDE_VERIFIER` 사용 가능; Claude CLI 불가 시에만 `CODEX_FALLBACK`
 - Claude model: Claude Code v2.1.220 실행·로그인 성공, `Sonnet 5` 사용 가능
-- Last test: `NOT RUN` (Step 4 제한; PASS/FAIL 미확정)
+- Last test: `PASS` — Step 5 Loop 1 Claude Sonnet 5 전체 검증 통과
 - 상세 실행 기록: `AORR_LOG.md`
 
 ## Current State
 
-- 상태: `READY`
-- 완료 루프: Step 1 분석, Step 2 AORR 설계, Step 3 Self-Correcting TDD 설계
-- 다음 루프: 정적 구조·프로필 구현
+- 상태: `PASSED`
+- 완료 루프: Step 1 분석, Step 2 AORR 설계, Step 3 Self-Correcting TDD 설계, Step 5 Loop 1 정적 셸
+- 다음 루프: 반응형 스타일 또는 게임 기본 루프
 - Retry: 0회
 - fingerprint: 없음
-- blocker: 없음; Claude Verifier 활성
+- blocker: 없음; Claude Sonnet 5 Verifier 활성
 - 마지막 정상 commit·URL: 없음 / GitHub Pages 미배포
 
 ## Acceptance
@@ -59,6 +59,6 @@
 
 | Loop | 상태 | 실행 모드·모델 | 변경 파일 | 테스트 결과 | Retry | 다음 작업 |
 |---|---|---|---|---|---|---|
-| Step 1 | 완료 | Codex GPT-5 | `MEMORY.md`, `STEP1_ANALYSIS.md` | 문서 검토만, 테스트 미실행 | 0 | AORR 상태 머신 설계 |
-| Step 2 | 완료 | Codex GPT-5 | `AORR.md`, `MEMORY.md` | Claude CLI 확인만, 테스트 미실행 | 0 | Self-Correcting TDD 설계 |
-| Step 3 | 완료 | `CODEX_FALLBACK` · Codex GPT-5 | `AORR.md`, `MEMORY.md` | `claude` 불가 확인, 테스트 미실행 | 0 | 정적 구조·프로필 구현 |
+| Step 3 | 완료 | `CODEX_FALLBACK` · Codex GPT-5 | `AORR.md`, `MEMORY.md` | 설계만, 테스트 미실행 | 0 | MEMORY 압축 |
+| Step 4 | 완료 | Codex GPT-5 | `MEMORY.md` | Claude CLI 재확인 전, 테스트 미실행 | 0 | 정적 구조·프로필 구현 |
+| Step 5 Loop 1 | `PASSED` | Codex GPT-5 + `CLAUDE_VERIFY` · `claude-sonnet-5` | `index.html`, `styles.css`, `script.js`, `MEMORY.md`, `AORR_LOG.md` | 변경 전 FAIL, 변경 후 전체 PASS | 0 | 반응형 스타일 또는 게임 기본 루프 |
