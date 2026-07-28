@@ -19,7 +19,7 @@
   const cellSize = 20;
   const cells = boardSize / cellSize;
   const guaranteedSafeTicks = 5;
-  const speeds = { 1: 1, 2: 1.25, 3: 1.5, 4: 1.75, 5: 2 };
+  const speeds = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 };
   const directions = {
     up: { x: 0, y: -1 },
     down: { x: 0, y: 1 },
@@ -164,7 +164,8 @@
 
   function scoreForRun() {
     const seconds = Math.max(0, (performance.now() - startedAt) / 1000);
-    return Math.min(999999, Math.floor(foodCount * Math.log(1 + seconds)));
+    const levelWeight = Math.max(0, Number(levelSelect.value) - 1);
+    return Math.min(999999, Math.floor(foodCount * levelWeight * Math.log(1 + seconds)));
   }
 
   function finishGame() {
